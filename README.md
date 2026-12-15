@@ -16,8 +16,11 @@ A personal portfolio and hands-on private-cloud project by Joseph Lozano, an inf
 Terraform identity state -> Keystone project + user role assignment
 Terraform workload state -> private network + subnet + router -> external network
                           -> security group + port + VM + floating IP
-Ansible controller -------> SSH -> nginx VM -> static HTML/CSS
+Internet -> router -> legacy nginx HTTPS edge -> HTTP over private network -> new nginx VM
+Ansible controller ---------------------------> SSH ----------------------> new VM
 ```
+
+The legacy edge and router are not provisioned by this repository's Terraform or Ansible. Their existing configuration was updated separately during the author's cutover; the exact private configuration and backups remain outside this public repository.
 
 The two Terraform roots use separate states and scopes. The user and external network already exist. The router and floating IP provide a network path, **not** HTTPS, a domain name, or a functioning web server. The VM uses a configuration drive for cloud-init. Ansible installs nginx and copies the site; it does not provision OpenStack resources.
 
@@ -44,13 +47,13 @@ The two Terraform roots use separate states and scopes. The user and external ne
 
 ## Verification and recorded result
 
-In the author's lab, a separate Keystone project, project-owned VM and network were created using the two Terraform roots; Ansible configured nginx. The restricted HTTP preview returned 200 for the HTML and stylesheet, nginx's configuration test passed, and a second Ansible run reported zero changes. The existing public website was left in place. These are point-in-time results, **not** a public HTTPS cutover, a guarantee of cloud HA or a claim that the preview remains available.
+In the author's lab, a separate Keystone project, project-owned VM and network were created using the two Terraform roots; Ansible configured nginx. The restricted HTTP preview returned 200 for the HTML and stylesheet, nginx's configuration test passed, and a second Ansible run reported zero changes. On 2026-12-15 the existing HTTPS edge was switched to proxy to the new VM; HTTPS HTML and CSS matched this repository, and two of three external probes returned 200 (one returned connection refused). These are point-in-time results, not a guarantee of current reachability or cloud HA.
 
 For local site testing see [`site/README.md`](site/README.md). Run `terraform fmt -check -recursive` and `terraform validate` in each initialized root; run Ansible syntax checks before a deployment. Test actual cloud deployment separately because static validation does not test networking or boot.
 
 ## Security and limitations
 
-- The preview is **HTTP**, intentionally restricted to a chosen source range; do not submit sensitive information. A public release needs a separately reviewed TLS, DNS and exposure design.
+- In the author's current topology, the legacy VM terminates HTTPS and reverse-proxies to the new VM over **unencrypted HTTP** on the private network. The production site depends on both VMs and their network; neither TLS on the edge nor the Terraform states provide end-to-end encryption or HA. The edge configuration change was made separately from the workload playbook, with a pre-change backup outside nginx's enabled configuration directory. Preserve that backup and the existing site files for rollback. Port 80 and the existing Certbot timer were left in place, but certificate renewal after cutover has not been tested.
 - SSH ingress is limited to one supplied IPv4 host; verify guest host keys out of band. Cloud-default egress should be inspected, and IPv6 ingress is not configured.
 - State, saved plans, local inventories, private variable files, passwords, tokens and keys must never be published. Local state is unencrypted; use a protected, encrypted and backed-up backend where appropriate.
 - `prevent_destroy` on the project and network is a guard while the resource blocks remain in configuration—not a backup and not protection against external deletion. A VM replacement can destroy its root-disk data.
