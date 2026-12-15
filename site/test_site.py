@@ -36,6 +36,9 @@ assert all(link[1:] in doc.ids for link in doc.links if link.startswith('#'))
 assert all(link.startswith('#') or link == 'https://www.linkedin.com/in/josephlozano9' for link in doc.links)
 assert 'https://www.linkedin.com/in/josephlozano9' in doc.links
 assert 'experience' in doc.ids and 'Senior VMware Engineer' in html
+experience = html.split('<section class="experience', 1)[1].split('</section>', 1)[0]
+assert all(term in experience for term in ('Proxmox', 'OpenStack', 'AWS'))
+assert 'learning' in experience.lower() and 'familiar' in experience.lower()
 assert not any('github.com' in link.lower() for link in doc.links)
 assert 'Joseph Lozano' in html and '10+ years' in html
 assert 'prefers-reduced-motion' in css and '@media(max-width:540px)' in css
