@@ -1,0 +1,13 @@
+expected_project_id  = "REPLACE_WITH_NEW_PROJECT_ID"
+name_prefix          = "portfolio-preview"
+subnet_cidr          = "REPLACE_WITH_NONOVERLAPPING_IPV4_CIDR"
+dns_nameservers      = [] # Add resolvers reachable from the new tenant if needed.
+external_network_id  = "REPLACE_WITH_EXTERNAL_NETWORK_ID"
+external_network_name = "REPLACE_WITH_SAME_EXTERNAL_NETWORK_NAME"
+image_id             = "REPLACE_WITH_VISIBLE_IMAGE_ID"
+flavor_id            = "REPLACE_WITH_VISIBLE_FLAVOR_ID"
+keypair_name         = "REPLACE_WITH_EXISTING_KEYPAIR_NAME"
+http_allowed_cidr    = "REPLACE_WITH_PREVIEW_CLIENT_IPV4_CIDR"
+ssh_allowed_cidr     = "REPLACE_WITH_CONTROLLER_IPV4_SLASH_32"
+keystone_endpoint    = "https://REPLACE_WITH_KEYSTONE_ENDPOINT/v3/"
+neutron_endpoint     = "https://REPLACE_WITH_NEUTRON_ENDPOINT/v2.0/"

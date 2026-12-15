@@ -1,0 +1,14 @@
+# Sensitive and local runtime artifacts
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+*.tfplan
+*.pem
+*.key
+inventory.yml
+inventory.yaml
+inventory.ini
+__pycache__/

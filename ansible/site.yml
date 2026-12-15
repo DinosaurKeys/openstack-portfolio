@@ -1,0 +1,85 @@
+---
+- name: Configure the isolated HTTP preview
+  hosts: portfolio
+  become: true
+  vars:
+    # Override with an absolute controller-side build directory containing index.html.
+    site_build_dir: "{{ lookup('env', 'PORTFOLIO_BUILD_DIR') }}"
+    site_root: /srv/portfolio-preview
+  pre_tasks:
+    - name: Require a supported target and explicit safe paths
+      ansible.builtin.assert:
+        that:
+          - ansible_facts['os_family'] == 'Debian'
+          - site_build_dir | length > 0
+          - site_build_dir is match('^/')
+          - site_root is match('^/[a-zA-Z0-9_/-]+$')
+          - "'..' not in site_root.split('/')"
+          - site_root not in ['/', '/etc', '/var', '/srv', '/usr', '/home']
+        fail_msg: "Use a Debian-family host, an absolute build directory and a dedicated absolute site_root."
+    - name: Check controller build contains an index
+      ansible.builtin.stat:
+        path: "{{ site_build_dir }}/index.html"
+      delegate_to: localhost
+      become: false
+      register: build_index
+    - name: Require an existing regular index file
+      ansible.builtin.assert:
+        that:
+          - build_index.stat.exists
+          - build_index.stat.isreg | default(false)
+        fail_msg: "Build the site first; site_build_dir must contain index.html on the controller."
+  tasks:
+    - name: Install nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+    - name: Create preview document root
+      ansible.builtin.file:
+        path: "{{ site_root }}"
+        state: directory
+        owner: root
+        group: root
+        mode: '0755'
+    - name: Copy built static files without deleting unrelated remote files
+      ansible.builtin.copy:
+        src: "{{ site_build_dir }}/"
+        dest: "{{ site_root }}/"
+        owner: root
+        group: root
+        mode: '0644'
+        directory_mode: '0755'
+    - name: Install nginx preview server
+      ansible.builtin.template:
+        src: templates/portfolio.conf.j2
+        dest: /etc/nginx/sites-available/portfolio-preview
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Reload nginx
+    - name: Enable preview server
+      ansible.builtin.file:
+        src: /etc/nginx/sites-available/portfolio-preview
+        dest: /etc/nginx/sites-enabled/portfolio-preview
+        state: link
+      notify: Reload nginx
+    - name: Disable default nginx server on this dedicated VM
+      ansible.builtin.file:
+        path: /etc/nginx/sites-enabled/default
+        state: absent
+      notify: Reload nginx
+    - name: Check nginx configuration
+      ansible.builtin.command: nginx -t
+      changed_when: false
+    - name: Enable and start nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded

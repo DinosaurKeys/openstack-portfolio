@@ -1,0 +1,6 @@
+inventory.yml
+inventory.yaml
+inventory.ini
+*.retry
+.venv/
+__pycache__/

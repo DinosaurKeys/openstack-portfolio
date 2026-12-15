@@ -1,0 +1,4 @@
+project_name      = "portfolio-preview"
+project_domain_id = "REPLACE_WITH_DOMAIN_ID"
+existing_user_id  = "REPLACE_WITH_USER_ID"
+existing_role_id  = "REPLACE_WITH_ROLE_ID"
