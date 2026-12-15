@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Dependency-free HTTP and document smoke tests; start the preview server first."""
 from html.parser import HTMLParser
+import re
 from urllib.request import urlopen
 
 BASE = 'http://127.0.0.1:8765/'
@@ -32,9 +33,12 @@ with urlopen(BASE + 'styles.css') as response:
 doc = Document(); doc.feed(html)
 assert doc.lang and doc.main == 1 and doc.h1 == 1
 assert all(link[1:] in doc.ids for link in doc.links if link.startswith('#'))
-assert all(link.startswith('#') or link == 'https://github.com/DinosaurKeys' for link in doc.links)
+assert all(link.startswith('#') or link == 'https://www.linkedin.com/in/josephlozano9' for link in doc.links)
+assert 'https://www.linkedin.com/in/josephlozano9' in doc.links
+assert 'experience' in doc.ids and 'Senior VMware Engineer' in html
+assert not any('github.com' in link.lower() for link in doc.links)
 assert 'Joseph Lozano' in html and '10+ years' in html
 assert 'prefers-reduced-motion' in css and '@media(max-width:540px)' in css
-assert 'VMware' in html and 'VMware v' not in html
+assert 'VMware' in html and not re.search(r'VMware\s+v\d', html, re.IGNORECASE)
 assert 'not a claim of a completed deployment' in html
 print(f'PASS: HTTP 200 for HTML and CSS; {len(doc.ids)} unique IDs; {len(doc.links)} links valid; semantic landmarks, approved content, responsive and reduced-motion rules present.')

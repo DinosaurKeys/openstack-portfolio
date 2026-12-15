@@ -10,6 +10,6 @@ From this directory, run:
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open <http://127.0.0.1:8000/>. Stop the server with Ctrl+C. To edit, update `index.html` and `styles.css` directly. GitHub is the only external destination; no contact details or resume are included.
+Open <http://127.0.0.1:8000/>. Stop the server with Ctrl+C. To edit, update `index.html` and `styles.css` directly. LinkedIn is the only external destination; GitHub links are intentionally disabled while housekeeping is underway. No email or résumé is included.
 
 The project descriptions distinguish lab exploration from completed deployments. Before publishing, review the copy and confirm any future links or claims.
