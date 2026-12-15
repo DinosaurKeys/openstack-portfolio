@@ -33,8 +33,9 @@ with urlopen(BASE + 'styles.css') as response:
 doc = Document(); doc.feed(html)
 assert doc.lang and doc.main == 1 and doc.h1 == 1
 assert all(link[1:] in doc.ids for link in doc.links if link.startswith('#'))
-assert all(link.startswith('#') or link == 'https://www.linkedin.com/in/josephlozano9' for link in doc.links)
-assert 'https://www.linkedin.com/in/josephlozano9' in doc.links
+allowed_external = {'https://www.linkedin.com/in/josephlozano9', 'mailto:josephlozano9@gmail.com', 'tel:+40771115825'}
+assert all(link.startswith('#') or link in allowed_external for link in doc.links)
+assert allowed_external.issubset(doc.links)
 assert 'experience' in doc.ids and 'Senior VMware Engineer' in html
 experience = html.split('<section class="experience', 1)[1].split('</section>', 1)[0]
 assert all(term in experience for term in ('Proxmox', 'OpenStack', 'AWS'))
